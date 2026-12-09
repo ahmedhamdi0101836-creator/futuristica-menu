@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كافيه futuristica</title>
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Cairo and Inter fonts for crisp Arabic and numeric readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cafe: {
+              50: '#fbf8f5',
+              100: '#f5ede4',
+              200: '#e8d6c3',
+              700: '#7d492d',
+              800: '#643a24',
+              900: '#4e2e1e',
+              950: '#2d180e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-cafe-50 text-cafe-950 min-h-screen antialiased selection:bg-emerald-200">
+  <!-- Main Customer Menu View -->
+  <div id="menu-view" class="min-h-screen pb-28">
+    <main class="max-w-md mx-auto px-4 pt-8 sm:pt-12">
+      <!-- Header -->
+      <header class="text-center mb-7">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-cafe-950">كافيه futuristica</h1>
+        <p class="text-sm sm:text-base text-cafe-700 font-semibold mt-1">
+          اضغط على الصنف لتحديده أو إلغاء تحديده
+        </p>
+      </header>
+
+      <!-- Categorized Menu Sections Container -->
+      <div id="menu-categories" class="space-y-7" aria-label="قائمة المنيو">
+        <!-- Populated dynamically via JavaScript -->
+      </div>
+    </main>
+
+    <!-- Fixed Bottom Green Order Button -->
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-cafe-50/95 backdrop-blur-xs border-t border-cafe-200 px-4 py-3.5">
+      <div class="max-w-md mx-auto">
+        <button
+          id="bottom-order-btn"
+          type="button"
+          disabled
+          class="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed text-white font-extrabold text-lg py-3.5 px-6 shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>طلب</span>
+          <span
+            id="selected-total-badge"
+            class="hidden text-sm font-bold bg-emerald-800/40 px-2.5 py-0.5 rounded-full"
+          ></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Confirmation View -->
+  <section
+    id="confirmation-view"
+    aria-live="polite"
+    class="hidden min-h-screen flex items-center justify-center px-4 py-10"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white border border-emerald-200 shadow-sm p-6 sm:p-8 text-center">
+      <!-- Checkmark icon -->
+      <div class="mx-auto mb-4 w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-800 mb-2">
+        تم تسجيل الأوردر
+      </h2>
+      <p class="text-sm text-cafe-700 font-semibold mb-6">
+        تم استلام طلبك بنجاح
+      </p>
+
+      <!-- Selected items summary -->
+      <div class="rounded-2xl bg-cafe-50 border border-cafe-200 p-4 text-right mb-6">
+        <h3 class="text-sm font-bold text-cafe-800 mb-3">الأصناف المختارة</h3>
+        <ul id="confirmed-items" class="space-y-2.5 text-sm sm:text-base font-bold text-cafe-950">
+          <!-- Populated dynamically -->
+        </ul>
+        <div class="border-t border-cafe-200 mt-4 pt-3 flex items-center justify-between text-base sm:text-lg font-extrabold text-cafe-950">
+          <span>الإجمالي</span>
+          <span id="confirmed-total" class="text-emerald-700">0 جنيه</span>
+        </div>
+      </div>
+
+      <!-- Button to place a new order -->
+      <button
+        id="new-order-btn"
+        type="button"
+        class="w-full rounded-xl bg-cafe-800 hover:bg-cafe-950 active:scale-[0.99] text-white font-bold text-base py-3.5 px-5 transition-all cursor-pointer"
+      >
+        طلب جديد
+      </button>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * Cafe menu catalog grouped into hot drinks, cold drinks,
+     * and croissants & sweets eaten with coffee/drinks.
+     */
+    const MENU_CATEGORIES = [
+      {
+        id: 'hot-drinks',
+        title: 'مشروبات ساخنة',
+        items: [
+          { id: 'turkish-coffee', name: 'قهوة تركي', price: 45 },
+          { id: 'espresso', name: 'إسبريسو', price: 40 },
+          { id: 'cappuccino', name: 'كابتشينو', price: 65 },
+          { id: 'latte', name: 'لاتيه', price: 65 },
+          { id: 'mocha', name: 'موكا ساخنة', price: 70 },
+          { id: 'hot-chocolate', name: 'هوت شوكليت', price: 70 },
+          { id: 'tea', name: 'شاي', price: 25 },
+        ],
+      },
+      {
+        id: 'cold-drinks',
+        title: 'مشروبات باردة',
+        items: [
+          { id: 'iced-latte', name: 'آيس لاتيه', price: 75 },
+          { id: 'iced-mocha', name: 'آيس موكا', price: 80 },
+          { id: 'iced-americano', name: 'آيس أمريكانو', price: 60 },
+          { id: 'fresh-orange', name: 'عصير برتقال فريش', price: 55 },
+          { id: 'lemon-mint', name: 'ليمون بالنعناع', price: 50 },
+          { id: 'berry-juice', name: 'عصير توت مخصوص لدكتور مي', price: 0, free: true },
+        ],
+      },
+      {
+        id: 'pastries-sweets',
+        title: 'كرواسون وحلويات',
+        items: [
+          { id: 'plain-croissant', name: 'كرواسون سادة', price: 50 },
+          { id: 'chocolate-croissant', name: 'كرواسون شوكولاتة', price: 60 },
+          { id: 'cheese-croissant', name: 'كرواسون جبنة', price: 55 },
+          { id: 'chocolate-muffin', name: 'مافن شوكولاتة', price: 55 },
+          { id: 'cookie', name: 'كوكيز شوكولاتة', price: 45 },
+          { id: 'cheesecake', name: 'تشيز كيك', price: 85 },
+        ],
+      },
+    ];
+
+    /**
+     * Flat lookup map of all items by ID.
+     * @type {Map<string, {id: string, name: string, price: number, free?: boolean}>}
+     */
+    const ALL_ITEMS = new Map(
+      MENU_CATEGORIES.flatMap((category) => category.items.map((item) => [item.id, item]))
+    );
+
+    /**
+     * Tracks currently selected item IDs.
+     * @type {Set<string>}
+     */
+    const selectedItemIds = new Set();
+
+    /**
+     * Formats an individual item's price label.
+     * @param {{price: number, free?: boolean}} item
+     * @returns {string}
+     */
+    function formatItemPrice(item) {
+      return item.free ? 'مجاني' : `${item.price} جنيه`;
+    }
+
+    /**
+     * Calculates total price in EGP across selected items.
+     * @returns {number}
+     */
+    function calculateTotal() {
+      let total = 0;
+      selectedItemIds.forEach((id) => {
+        const item = ALL_ITEMS.get(id);
+        if (item && !item.free) {
+          total += item.price;
+        }
+      });
+      return total;
+    }
+
+    /**
+     * Formats the total display string for the order button and confirmation screen.
+     * @returns {string}
+     */
+    function formatTotalLabel() {
+      const total = calculateTotal();
+      if (total > 0) {
+        return `${total} جنيه`;
+      }
+      const hasOnlyFree = Array.from(selectedItemIds).some((id) => {
+        const item = ALL_ITEMS.get(id);
+        return item && item.free;
+      });
+      return hasOnlyFree ? 'مجاني' : '0 جنيه';
+    }
+
+    /**
+     * Updates the fixed bottom green "طلب" button enabled status and total badge.
+     */
+    function updateOrderButton() {
+      try {
+        const orderBtn = document.getElementById('bottom-order-btn');
+        const badgeEl = document.getElementById('selected-total-badge');
+        if (!orderBtn || !badgeEl) return;
+
+        const hasSelection = selectedItemIds.size > 0;
+        orderBtn.disabled = !hasSelection;
+
+        if (hasSelection) {
+          badgeEl.textContent = formatTotalLabel();
+          badgeEl.classList.remove('hidden');
+        } else {
+          badgeEl.textContent = '';
+          badgeEl.classList.add('hidden');
+        }
+      } catch (error) {
+        console.error('Error updating order button:', error);
+      }
+    }
+
+    /**
+     * Toggles selection highlight on an item card when tapped.
+     * @param {string} itemId
+     * @param {HTMLElement} cardEl
+     * @param {HTMLElement} checkEl
+     */
+    function toggleItemSelection(itemId, cardEl, checkEl) {
+      try {
+        const isSelected = selectedItemIds.has(itemId);
+
+        if (isSelected) {
+          selectedItemIds.delete(itemId);
+          cardEl.setAttribute('aria-pressed', 'false');
+          cardEl.classList.remove('border-emerald-600', 'bg-emerald-50/90', 'ring-2', 'ring-emerald-500/30');
+          cardEl.classList.add('border-cafe-200', 'bg-white');
+          checkEl.classList.remove('bg-emerald-600', 'border-emerald-600', 'text-white');
+          checkEl.classList.add('border-cafe-200', 'bg-white', 'text-transparent');
+        } else {
+          selectedItemIds.add(itemId);
+          cardEl.setAttribute('aria-pressed', 'true');
+          cardEl.classList.remove('border-cafe-200', 'bg-white');
+          cardEl.classList.add('border-emerald-600', 'bg-emerald-50/90', 'ring-2', 'ring-emerald-500/30');
+          checkEl.classList.remove('border-cafe-200', 'bg-white', 'text-transparent');
+          checkEl.classList.add('bg-emerald-600', 'border-emerald-600', 'text-white');
+        }
+
+        updateOrderButton();
+      } catch (error) {
+        console.error('Error toggling item selection:', error);
+      }
+    }
+
+    /**
+     * Transitions to the confirmation screen showing "تم تسجيل الأوردر",
+     * selected items with prices, and total price.
+     */
+    function showConfirmationView() {
+      try {
+        if (selectedItemIds.size === 0) return;
+
+        const menuView = document.getElementById('menu-view');
+        const confirmView = document.getElementById('confirmation-view');
+        const itemsList = document.getElementById('confirmed-items');
+        const totalEl = document.getElementById('confirmed-total');
+
+        if (!menuView || !confirmView || !itemsList || !totalEl) return;
+
+        itemsList.innerHTML = '';
+        selectedItemIds.forEach((id) => {
+          const item = ALL_ITEMS.get(id);
+          if (!item) return;
+
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-3 py-1';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = item.name;
+
+          const priceSpan = document.createElement('span');
+          priceSpan.className = item.free ? 'text-emerald-700' : 'text-cafe-700';
+          priceSpan.textContent = formatItemPrice(item);
+
+          li.appendChild(nameSpan);
+          li.appendChild(priceSpan);
+          itemsList.appendChild(li);
+        });
+
+        totalEl.textContent = formatTotalLabel();
+
+        menuView.classList.add('hidden');
+        confirmView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (error) {
+        console.error('Error showing confirmation view:', error);
+      }
+    }
+
+    /**
+     * Resets selected items and returns to the menu screen for a new order.
+     */
+    function resetToMenu() {
+      try {
+        selectedItemIds.clear();
+        renderMenu();
+        updateOrderButton();
+
+        const menuView = document.getElementById('menu-view');
+        const confirmView = document.getElementById('confirmation-view');
+        if (menuView && confirmView) {
+          confirmView.classList.add('hidden');
+          menuView.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } catch (error) {
+        console.error('Error resetting menu:', error);
+      }
+    }
+
+    /**
+     * Renders all categories and selectable item cards without quantity controls or extra descriptions.
+     */
+    function renderMenu() {
+      try {
+        const container = document.getElementById('menu-categories');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        MENU_CATEGORIES.forEach((category) => {
+          const section = document.createElement('section');
+
+          const heading = document.createElement('h2');
+          heading.className = 'text-base sm:text-lg font-extrabold text-cafe-800 mb-3 pb-1.5 border-b border-cafe-200';
+          heading.textContent = category.title;
+          section.appendChild(heading);
+
+          const list = document.createElement('div');
+          list.className = 'space-y-3';
+
+          category.items.forEach((item) => {
+            const isSelected = selectedItemIds.has(item.id);
+
+            const cardBtn = document.createElement('button');
+            cardBtn.type = 'button';
+            cardBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            cardBtn.className = isSelected
+              ? 'w-full rounded-2xl border-2 border-emerald-600 bg-emerald-50/90 ring-2 ring-emerald-500/30 px-4 py-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 text-right'
+              : 'w-full rounded-2xl border-2 border-cafe-200 bg-white hover:border-cafe-700/50 px-4 py-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 text-right';
+
+            const rightGroup = document.createElement('div');
+            rightGroup.className = 'flex items-center gap-3';
+
+            const checkIndicator = document.createElement('span');
+            checkIndicator.className = isSelected
+              ? 'w-6 h-6 rounded-full border-2 bg-emerald-600 border-emerald-600 text-white flex items-center justify-center shrink-0 transition-colors'
+              : 'w-6 h-6 rounded-full border-2 border-cafe-200 bg-white text-transparent flex items-center justify-center shrink-0 transition-colors';
+            checkIndicator.innerHTML =
+              '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'text-base sm:text-lg font-extrabold text-cafe-950';
+            nameEl.textContent = item.name;
+
+            rightGroup.appendChild(checkIndicator);
+            rightGroup.appendChild(nameEl);
+
+            const priceEl = document.createElement('span');
+            priceEl.className = item.free
+              ? 'text-sm sm:text-base font-extrabold text-emerald-700 shrink-0'
+              : 'text-sm sm:text-base font-extrabold text-cafe-700 shrink-0';
+            priceEl.textContent = formatItemPrice(item);
+
+            cardBtn.appendChild(rightGroup);
+            cardBtn.appendChild(priceEl);
+
+            cardBtn.addEventListener('click', () => {
+              toggleItemSelection(item.id, cardBtn, checkIndicator);
+            });
+
+            list.appendChild(cardBtn);
+          });
+
+          section.appendChild(list);
+          container.appendChild(section);
+        });
+      } catch (error) {
+        console.error('Error rendering menu:', error);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMenu();
+      updateOrderButton();
+
+      const orderBtn = document.getElementById('bottom-order-btn');
+      const newOrderBtn = document.getElementById('new-order-btn');
+
+      if (orderBtn) {
+        orderBtn.addEventListener('click', showConfirmationView);
+      }
+      if (newOrderBtn) {
+        newOrderBtn.addEventListener('click', resetToMenu);
+      }
+    });
+  </script>
+</body>
+</html>
