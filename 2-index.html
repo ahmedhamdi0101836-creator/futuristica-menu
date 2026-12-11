@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كافيه futuristica | Futuristica Cafe</title>
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Cairo and Inter fonts for crisp Arabic and numeric/English readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            en: ['Inter', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            cafe: {
+              50: '#fbf8f5',
+              100: '#f5ede4',
+              200: '#e8d6c3',
+              700: '#7d492d',
+              800: '#643a24',
+              900: '#4e2e1e',
+              950: '#2d180e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-cafe-50 text-cafe-950 min-h-screen antialiased selection:bg-emerald-200">
+  <!-- Pre-Menu Language Selection Screen -->
+  <section
+    id="language-gate-view"
+    class="min-h-screen flex items-center justify-center px-4 py-10"
+    aria-label="Language Selection / اختيار اللغة"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white border border-cafe-200 shadow-sm p-7 sm:p-8 text-center">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-cafe-950 mb-1">
+        كافيه futuristica
+      </h1>
+      <p class="text-sm sm:text-base font-bold text-cafe-700 font-en mb-6">
+        Futuristica Cafe
+      </p>
+
+      <div class="rounded-2xl bg-cafe-50 border border-cafe-200 p-4 mb-6 space-y-1">
+        <p class="text-sm sm:text-base font-bold text-cafe-950">
+          اختر اللغة للدخول إلى المنيو
+        </p>
+        <p class="text-xs sm:text-sm font-semibold text-cafe-700 font-en">
+          Choose your language to enter the menu
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button
+          id="gate-ar-btn"
+          type="button"
+          class="w-full rounded-2xl bg-cafe-800 hover:bg-cafe-950 active:scale-[0.99] text-white font-extrabold text-lg py-4 px-5 shadow-xs transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5"
+        >
+          <span>العربية</span>
+          <span class="text-xs font-semibold text-cafe-100">الدخول باللغة العربية</span>
+        </button>
+
+        <button
+          id="gate-en-btn"
+          type="button"
+          class="w-full rounded-2xl border-2 border-cafe-800 bg-white hover:bg-cafe-100 active:scale-[0.99] text-cafe-950 font-extrabold font-en text-lg py-4 px-5 transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5"
+        >
+          <span>English</span>
+          <span class="text-xs font-semibold text-cafe-700">Enter in English</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Customer Menu View -->
+  <div id="menu-view" class="hidden min-h-screen pb-28">
+    <main class="max-w-md mx-auto px-4 pt-6 sm:pt-10">
+      <!-- Top Bar with Back to Language Screen -->
+      <div class="flex items-center justify-between mb-5">
+        <button
+          id="change-lang-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-full bg-cafe-100 hover:bg-cafe-200 border border-cafe-200 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-cafe-800 transition-all cursor-pointer"
+        >
+          <span id="change-lang-label">تغيير اللغة / Language</span>
+        </button>
+      </div>
+
+      <!-- Header -->
+      <header class="text-center mb-7">
+        <h1 id="header-title" class="text-2xl sm:text-3xl font-extrabold text-cafe-950">
+          كافيه futuristica
+        </h1>
+        <p id="header-subtitle" class="text-sm sm:text-base text-cafe-700 font-semibold mt-1">
+          اضغط على الصنف لتحديده أو إلغاء تحديده
+        </p>
+      </header>
+
+      <!-- Categorized Menu Sections Container -->
+      <div id="menu-categories" class="space-y-7" aria-label="قائمة المنيو">
+        <!-- Populated dynamically via JavaScript -->
+      </div>
+    </main>
+
+    <!-- Fixed Bottom Green Order Button -->
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-cafe-50/95 backdrop-blur-xs border-t border-cafe-200 px-4 py-3.5">
+      <div class="max-w-md mx-auto">
+        <button
+          id="bottom-order-btn"
+          type="button"
+          disabled
+          class="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed text-white font-extrabold text-lg py-3.5 px-6 shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span id="order-btn-label">طلب</span>
+          <span
+            id="selected-total-badge"
+            class="hidden text-sm font-bold bg-emerald-800/40 px-2.5 py-0.5 rounded-full"
+          ></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Confirmation View -->
+  <section
+    id="confirmation-view"
+    aria-live="polite"
+    class="hidden min-h-screen flex items-center justify-center px-4 py-10"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white border border-emerald-200 shadow-sm p-6 sm:p-8 text-center">
+      <!-- Checkmark icon -->
+      <div class="mx-auto mb-4 w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <h2 id="confirm-title" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 mb-2">
+        تم تسجيل الأوردر
+      </h2>
+      <p id="confirm-subtitle" class="text-sm text-cafe-700 font-semibold mb-6">
+        تم استلام طلبك بنجاح
+      </p>
+
+      <!-- Selected items summary -->
+      <div id="confirm-box" class="rounded-2xl bg-cafe-50 border border-cafe-200 p-4 text-right mb-6">
+        <h3 id="confirm-items-heading" class="text-sm font-bold text-cafe-800 mb-3">
+          الأصناف المختارة
+        </h3>
+        <ul id="confirmed-items" class="space-y-2.5 text-sm sm:text-base font-bold text-cafe-950">
+          <!-- Populated dynamically -->
+        </ul>
+        <div class="border-t border-cafe-200 mt-4 pt-3 flex items-center justify-between text-base sm:text-lg font-extrabold text-cafe-950">
+          <span id="confirm-total-label">الإجمالي</span>
+          <span id="confirmed-total" class="text-emerald-700">0 جنيه</span>
+        </div>
+      </div>
+
+      <!-- Button to place a new order -->
+      <button
+        id="new-order-btn"
+        type="button"
+        class="w-full rounded-xl bg-cafe-800 hover:bg-cafe-950 active:scale-[0.99] text-white font-bold text-base py-3.5 px-5 transition-all cursor-pointer"
+      >
+        طلب جديد
+      </button>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * UI translations for Arabic (ar) and English (en).
+     */
+    const UI_TEXT = {
+      ar: {
+        dir: 'rtl',
+        title: 'كافيه futuristica',
+        subtitle: 'اضغط على الصنف لتحديده أو إلغاء تحديده',
+        changeLang: 'تغيير اللغة',
+        menuAria: 'قائمة المنيو',
+        orderBtn: 'طلب',
+        free: 'مجاني',
+        currency: 'جنيه',
+        confirmTitle: 'تم تسجيل الأوردر',
+        confirmSubtitle: 'تم استلام طلبك بنجاح',
+        selectedItemsHeading: 'الأصناف المختارة',
+        totalLabel: 'الإجمالي',
+        newOrderBtn: 'طلب جديد',
+      },
+      en: {
+        dir: 'ltr',
+        title: 'Futuristica Cafe',
+        subtitle: 'Tap an item to select or deselect it',
+        changeLang: 'Change Language',
+        menuAria: 'Menu List',
+        orderBtn: 'Order',
+        free: 'Free',
+        currency: 'EGP',
+        confirmTitle: 'Order Placed',
+        confirmSubtitle: 'Your order has been received successfully',
+        selectedItemsHeading: 'Selected Items',
+        totalLabel: 'Total',
+        newOrderBtn: 'New Order',
+      },
+    };
+
+    /**
+     * Cafe menu catalog with bilingual (Arabic & English) names and categories.
+     */
+    const MENU_CATEGORIES = [
+      {
+        id: 'hot-drinks',
+        title: { ar: 'مشروبات ساخنة', en: 'Hot Drinks' },
+        items: [
+          { id: 'turkish-coffee', name: { ar: 'قهوة تركي', en: 'Turkish Coffee' }, price: 45 },
+          { id: 'espresso', name: { ar: 'إسبريسو', en: 'Espresso' }, price: 40 },
+          { id: 'cappuccino', name: { ar: 'كابتشينو', en: 'Cappuccino' }, price: 65 },
+          { id: 'latte', name: { ar: 'لاتيه', en: 'Latte' }, price: 65 },
+          { id: 'mocha', name: { ar: 'موكا ساخنة', en: 'Hot Mocha' }, price: 70 },
+          { id: 'hot-chocolate', name: { ar: 'هوت شوكليت', en: 'Hot Chocolate' }, price: 70 },
+          { id: 'tea', name: { ar: 'شاي', en: 'Tea' }, price: 25 },
+        ],
+      },
+      {
+        id: 'cold-drinks',
+        title: { ar: 'مشروبات باردة', en: 'Cold Drinks' },
+        items: [
+          { id: 'iced-latte', name: { ar: 'آيس لاتيه', en: 'Iced Latte' }, price: 75 },
+          { id: 'iced-mocha', name: { ar: 'آيس موكا', en: 'Iced Mocha' }, price: 80 },
+          { id: 'iced-americano', name: { ar: 'آيس أمريكانو', en: 'Iced Americano' }, price: 60 },
+          { id: 'fresh-orange', name: { ar: 'عصير برتقال فريش', en: 'Fresh Orange Juice' }, price: 55 },
+          { id: 'lemon-mint', name: { ar: 'ليمون بالنعناع', en: 'Lemon Mint' }, price: 50 },
+          {
+            id: 'berry-juice',
+            name: { ar: 'عصير توت مخصوص لدكتور مي', en: 'Special Berry Juice for Dr. Mai' },
+            price: 0,
+            free: true,
+          },
+        ],
+      },
+      {
+        id: 'pastries-sweets',
+        title: { ar: 'كرواسون وحلويات', en: 'Croissants & Sweets' },
+        items: [
+          { id: 'plain-croissant', name: { ar: 'كرواسون سادة', en: 'Plain Croissant' }, price: 50 },
+          { id: 'chocolate-croissant', name: { ar: 'كرواسون شوكولاتة', en: 'Chocolate Croissant' }, price: 60 },
+          { id: 'cheese-croissant', name: { ar: 'كرواسون جبنة', en: 'Cheese Croissant' }, price: 55 },
+          { id: 'chocolate-muffin', name: { ar: 'مافن شوكولاتة', en: 'Chocolate Muffin' }, price: 55 },
+          { id: 'cookie', name: { ar: 'كوكيز شوكولاتة', en: 'Chocolate Cookies' }, price: 45 },
+          { id: 'cheesecake', name: { ar: 'تشيز كيك', en: 'Cheesecake' }, price: 85 },
+        ],
+      },
+    ];
+
+    /**
+     * Current active language ('ar' or 'en').
+     * @type {'ar' | 'en'}
+     */
+    let currentLang = 'ar';
+
+    /**
+     * Flat lookup map of all items by ID.
+     */
+    const ALL_ITEMS = new Map(
+      MENU_CATEGORIES.flatMap((category) => category.items.map((item) => [item.id, item]))
+    );
+
+    /**
+     * Tracks currently selected item IDs.
+     * @type {Set<string>}
+     */
+    const selectedItemIds = new Set();
+
+    /**
+     * Formats an individual item's price label according to the active language.
+     * @param {{price: number, free?: boolean}} item
+     * @returns {string}
+     */
+    function formatItemPrice(item) {
+      const t = UI_TEXT[currentLang];
+      return item.free ? t.free : `${item.price} ${t.currency}`;
+    }
+
+    /**
+     * Calculates total price in EGP across selected items.
+     * @returns {number}
+     */
+    function calculateTotal() {
+      let total = 0;
+      selectedItemIds.forEach((id) => {
+        const item = ALL_ITEMS.get(id);
+        if (item && !item.free) {
+          total += item.price;
+        }
+      });
+      return total;
+    }
+
+    /**
+     * Formats the total display string for the order button and confirmation screen.
+     * @returns {string}
+     */
+    function formatTotalLabel() {
+      const t = UI_TEXT[currentLang];
+      const total = calculateTotal();
+      if (total > 0) {
+        return `${total} ${t.currency}`;
+      }
+      const hasOnlyFree = Array.from(selectedItemIds).some((id) => {
+        const item = ALL_ITEMS.get(id);
+        return item && item.free;
+      });
+      return hasOnlyFree ? t.free : `0 ${t.currency}`;
+    }
+
+    /**
+     * Updates the fixed bottom green order button enabled status and total badge.
+     */
+    function updateOrderButton() {
+      try {
+        const orderBtn = document.getElementById('bottom-order-btn');
+        const orderBtnLabel = document.getElementById('order-btn-label');
+        const badgeEl = document.getElementById('selected-total-badge');
+        if (!orderBtn || !badgeEl || !orderBtnLabel) return;
+
+        orderBtnLabel.textContent = UI_TEXT[currentLang].orderBtn;
+
+        const hasSelection = selectedItemIds.size > 0;
+        orderBtn.disabled = !hasSelection;
+
+        if (hasSelection) {
+          badgeEl.textContent = formatTotalLabel();
+          badgeEl.classList.remove('hidden');
+        } else {
+          badgeEl.textContent = '';
+          badgeEl.classList.add('hidden');
+        }
+      } catch (error) {
+        console.error('Error updating order button:', error);
+      }
+    }
+
+    /**
+     * Toggles selection highlight on an item card when tapped.
+     */
+    function toggleItemSelection(itemId, cardEl, checkEl) {
+      try {
+        const isSelected = selectedItemIds.has(itemId);
+
+        if (isSelected) {
+          selectedItemIds.delete(itemId);
+          cardEl.setAttribute('aria-pressed', 'false');
+          cardEl.classList.remove('border-emerald-600', 'bg-emerald-50/90', 'ring-2', 'ring-emerald-500/30');
+          cardEl.classList.add('border-cafe-200', 'bg-white');
+          checkEl.classList.remove('bg-emerald-600', 'border-emerald-600', 'text-white');
+          checkEl.classList.add('border-cafe-200', 'bg-white', 'text-transparent');
+        } else {
+          selectedItemIds.add(itemId);
+          cardEl.setAttribute('aria-pressed', 'true');
+          cardEl.classList.remove('border-cafe-200', 'bg-white');
+          cardEl.classList.add('border-emerald-600', 'bg-emerald-50/90', 'ring-2', 'ring-emerald-500/30');
+          checkEl.classList.remove('border-cafe-200', 'bg-white', 'text-transparent');
+          checkEl.classList.add('bg-emerald-600', 'border-emerald-600', 'text-white');
+        }
+
+        updateOrderButton();
+      } catch (error) {
+        console.error('Error toggling item selection:', error);
+      }
+    }
+
+    /**
+     * Populates the confirmation items list in the current language.
+     */
+    function renderConfirmationItems() {
+      const itemsList = document.getElementById('confirmed-items');
+      const totalEl = document.getElementById('confirmed-total');
+      if (!itemsList || !totalEl) return;
+
+      itemsList.innerHTML = '';
+      selectedItemIds.forEach((id) => {
+        const item = ALL_ITEMS.get(id);
+        if (!item) return;
+
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 py-1';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = item.name[currentLang];
+
+        const priceSpan = document.createElement('span');
+        priceSpan.className = item.free ? 'text-emerald-700' : 'text-cafe-700';
+        priceSpan.textContent = formatItemPrice(item);
+
+        li.appendChild(nameSpan);
+        li.appendChild(priceSpan);
+        itemsList.appendChild(li);
+      });
+
+      totalEl.textContent = formatTotalLabel();
+    }
+
+    /**
+     * Transitions to the confirmation screen showing selected items and total price.
+     */
+    function showConfirmationView() {
+      try {
+        if (selectedItemIds.size === 0) return;
+
+        const menuView = document.getElementById('menu-view');
+        const confirmView = document.getElementById('confirmation-view');
+        if (!menuView || !confirmView) return;
+
+        renderConfirmationItems();
+
+        menuView.classList.add('hidden');
+        confirmView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (error) {
+        console.error('Error showing confirmation view:', error);
+      }
+    }
+
+    /**
+     * Resets selected items and returns to the menu screen for a new order.
+     */
+    function resetToMenu() {
+      try {
+        selectedItemIds.clear();
+        renderMenu();
+        updateOrderButton();
+
+        const menuView = document.getElementById('menu-view');
+        const confirmView = document.getElementById('confirmation-view');
+        if (menuView && confirmView) {
+          confirmView.classList.add('hidden');
+          menuView.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } catch (error) {
+        console.error('Error resetting menu:', error);
+      }
+    }
+
+    /**
+     * Renders all categories and selectable item cards in the chosen language.
+     */
+    function renderMenu() {
+      try {
+        const container = document.getElementById('menu-categories');
+        if (!container) return;
+
+        const alignClass = currentLang === 'ar' ? 'text-right' : 'text-left';
+
+        container.innerHTML = '';
+
+        MENU_CATEGORIES.forEach((category) => {
+          const section = document.createElement('section');
+
+          const heading = document.createElement('h2');
+          heading.className =
+            'text-base sm:text-lg font-extrabold text-cafe-800 mb-3 pb-1.5 border-b border-cafe-200';
+          heading.textContent = category.title[currentLang];
+          section.appendChild(heading);
+
+          const list = document.createElement('div');
+          list.className = 'space-y-3';
+
+          category.items.forEach((item) => {
+            const isSelected = selectedItemIds.has(item.id);
+
+            const cardBtn = document.createElement('button');
+            cardBtn.type = 'button';
+            cardBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            cardBtn.className = isSelected
+              ? `w-full rounded-2xl border-2 border-emerald-600 bg-emerald-50/90 ring-2 ring-emerald-500/30 px-4 py-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 ${alignClass}`
+              : `w-full rounded-2xl border-2 border-cafe-200 bg-white hover:border-cafe-700/50 px-4 py-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 ${alignClass}`;
+
+            const mainGroup = document.createElement('div');
+            mainGroup.className = 'flex items-center gap-3';
+
+            const checkIndicator = document.createElement('span');
+            checkIndicator.className = isSelected
+              ? 'w-6 h-6 rounded-full border-2 bg-emerald-600 border-emerald-600 text-white flex items-center justify-center shrink-0 transition-colors'
+              : 'w-6 h-6 rounded-full border-2 border-cafe-200 bg-white text-transparent flex items-center justify-center shrink-0 transition-colors';
+            checkIndicator.innerHTML =
+              '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'text-base sm:text-lg font-extrabold text-cafe-950 leading-snug';
+            nameEl.textContent = item.name[currentLang];
+
+            mainGroup.appendChild(checkIndicator);
+            mainGroup.appendChild(nameEl);
+
+            const priceEl = document.createElement('span');
+            priceEl.className = item.free
+              ? 'text-sm sm:text-base font-extrabold text-emerald-700 shrink-0'
+              : 'text-sm sm:text-base font-extrabold text-cafe-700 shrink-0';
+            priceEl.textContent = formatItemPrice(item);
+
+            cardBtn.appendChild(mainGroup);
+            cardBtn.appendChild(priceEl);
+
+            cardBtn.addEventListener('click', () => {
+              toggleItemSelection(item.id, cardBtn, checkIndicator);
+            });
+
+            list.appendChild(cardBtn);
+          });
+
+          section.appendChild(list);
+          container.appendChild(section);
+        });
+      } catch (error) {
+        console.error('Error rendering menu:', error);
+      }
+    }
+
+    /**
+     * Applies the chosen language ('ar' or 'en') and enters the menu screen.
+     * @param {'ar' | 'en'} lang
+     */
+    function enterMenuWithLanguage(lang) {
+      currentLang = lang;
+      const t = UI_TEXT[lang];
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      document.getElementById('header-title').textContent = t.title;
+      document.getElementById('header-subtitle').textContent = t.subtitle;
+      document.getElementById('change-lang-label').textContent = t.changeLang;
+      document.getElementById('menu-categories').setAttribute('aria-label', t.menuAria);
+
+      document.getElementById('confirm-title').textContent = t.confirmTitle;
+      document.getElementById('confirm-subtitle').textContent = t.confirmSubtitle;
+      document.getElementById('confirm-items-heading').textContent = t.selectedItemsHeading;
+      document.getElementById('confirm-total-label').textContent = t.totalLabel;
+      document.getElementById('new-order-btn').textContent = t.newOrderBtn;
+
+      const confirmBox = document.getElementById('confirm-box');
+      if (confirmBox) {
+        confirmBox.classList.remove('text-right', 'text-left');
+        confirmBox.classList.add(lang === 'ar' ? 'text-right' : 'text-left');
+      }
+
+      renderMenu();
+      updateOrderButton();
+      renderConfirmationItems();
+
+      document.getElementById('language-gate-view').classList.add('hidden');
+      document.getElementById('menu-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Returns to the pre-menu language selection screen.
+     */
+    function openLanguageGate() {
+      document.getElementById('menu-view').classList.add('hidden');
+      document.getElementById('confirmation-view').classList.add('hidden');
+      document.getElementById('language-gate-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const gateArBtn = document.getElementById('gate-ar-btn');
+      const gateEnBtn = document.getElementById('gate-en-btn');
+      const changeLangBtn = document.getElementById('change-lang-btn');
+      const orderBtn = document.getElementById('bottom-order-btn');
+      const newOrderBtn = document.getElementById('new-order-btn');
+
+      if (gateArBtn) gateArBtn.addEventListener('click', () => enterMenuWithLanguage('ar'));
+      if (gateEnBtn) gateEnBtn.addEventListener('click', () => enterMenuWithLanguage('en'));
+      if (changeLangBtn) changeLangBtn.addEventListener('click', openLanguageGate);
+      if (orderBtn) orderBtn.addEventListener('click', showConfirmationView);
+      if (newOrderBtn) newOrderBtn.addEventListener('click', resetToMenu);
+    });
+  </script>
+</body>
+</html>
